@@ -33,8 +33,11 @@
 
 ## Étape 3 : test des routes dans Wokwi
 
-- À compléter : le simulateur n'a pas encore été lancé. Les étapes 4 à 6 ont
-  avancé en attendant, grâce au faux ESP32.
+- Échec. Le port 8180 était ouvert par VS Code, mais 12 requêtes vers `/status`
+  ont échoué : une sans réponse en 8 secondes, les autres coupées avec
+  « Recv failure: Connection reset by peer ». Cause exacte non trouvée.
+- Les autres routes n'ont pas été testées.
+- Décision : remplacer HTTP par MQTT (voir « Passage à MQTT »).
 
 ## Étape 4 : installation Python et webcam
 
@@ -68,3 +71,33 @@
   Ils n'utilisent ni webcam ni modèle.
 - Les tests passent aussi dans un environnement vierge sans PyTorch.
 - Ils se lancent sur le PC avec la commande `pytest`.
+
+## Passage à MQTT
+
+- Pourquoi : avec HTTP, le PC devait entrer dans le réseau simulé de Wokwi. Avec
+  MQTT, l'ESP32 et le PC ouvrent chacun une connexion sortante vers un broker.
+- Retirés : serveur web de l'ESP32, redirection de port, client et faux serveur
+  HTTP. Les étapes 2 à 6 ci-dessus décrivent la version HTTP.
+- `mqtt.ini` contient le broker, le port et l'identifiant unique. Il est lu par
+  Python et par PlatformIO, et n'est pas publié : sur un broker public,
+  connaître l'identifiant suffit pour commander les LED.
+- Une commande est confirmée seulement quand l'ESP32 publie son nouvel état.
+  Sinon, elle est renvoyée après 2 secondes.
+- Seuls « ON », « OFF », l'état des LED et la présence de l'ESP32 passent par le
+  broker. Aucune image n'est envoyée.
+- 28 tests pytest réussis. Firmware compilé : RAM 13,7 %, Flash 57,2 %.
+- Essai avec paho-mqtt et un broker Mosquitto local : commandes, coupure du
+  broker, reconnexion, Last Will et extinction à la fermeture réussis.
+- Test dans Wokwi, via broker.hivemq.com : réussi. L'état obtenu est celui que
+  l'ESP32 publie. Le délai va de l'envoi à la confirmation.
+
+| Commande | État attendu | État obtenu | Délai |
+|---|---|---|---|
+| person ON | verte | verte | 474 ms |
+| phone ON | verte, rouge | verte, rouge | 853 ms |
+| bottle ON | verte, rouge, bleue | verte, rouge, bleue | 270 ms |
+| person OFF | rouge, bleue | rouge, bleue | 549 ms |
+| phone OFF | bleue | bleue | 1828 ms |
+| bottle OFF | aucune | aucune | 353 ms |
+
+- Observation visuelle des LED dans le simulateur : à compléter.

@@ -1,49 +1,61 @@
-"""Faux ESP32 : mêmes routes que le firmware, pour le mode démo et les tests."""
+"""Faux broker et faux ESP32, sans réseau, pour le mode démo et les tests.
+
+La classe offre les méthodes de paho.mqtt.client.Client utilisées par EspClient
+et répond comme le firmware.
+"""
 
 import json
-import threading
 from collections.abc import Iterable
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from types import SimpleNamespace
+
+SUCCESS = SimpleNamespace(is_failure=False)
 
 
 class FakeEsp32:
-    def __init__(self, keys: Iterable[str], port: int = 0):
+    def __init__(self, prefix: str, keys: Iterable[str]):
+        self.prefix = prefix
         self.states = {key: False for key in keys}
-        self.requests: list[str] = []
-        self.failing = False  # passe à True pour simuler une panne
-        fake = self
+        self.commands: list[tuple[str, str]] = []
+        self.responding = True  # passe à False pour simuler des messages perdus
+        self.on_connect = self.on_disconnect = self.on_message = None
 
-        class Handler(BaseHTTPRequestHandler):
-            def do_GET(self):
-                status, content_type, body = fake.handle(self.path)
-                self.send_response(status)
-                self.send_header("Content-Type", content_type)
-                self.send_header("Content-Length", str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
+    # ---------------------------------------------- Interface de paho-mqtt
+    def connect_async(self, host, port, keepalive=60):
+        pass
 
-            def log_message(self, *args):
-                pass
+    def loop_start(self):
+        self.on_connect(self, None, None, SUCCESS, None)
 
-        # Port 0 : le système choisit un port libre
-        self._server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-        self.url = f"http://127.0.0.1:{self._server.server_port}"
+    def subscribe(self, topics):
+        self.send_status()
+        self.send_online(True)
 
-    def handle(self, path: str) -> tuple[int, str, bytes]:
-        self.requests.append(path)
-        if self.failing:
-            return 503, "text/plain", b"Panne simulee"
-        if path == "/status":
-            return 200, "application/json", json.dumps(self.states).encode()
-        key, _, action = path.lstrip("/").rpartition("_")
-        if key in self.states and action in ("on", "off"):
-            self.states[key] = action == "on"
-            return 200, "text/plain", f"{key} {action}".upper().encode()
-        return 404, "text/plain", b"Route inconnue"
+    def publish(self, topic, payload):
+        key = topic.removeprefix(f"{self.prefix}/cmd/")
+        self.commands.append((key, payload))
+        if self.responding and key in self.states and payload in ("ON", "OFF"):
+            self.states[key] = payload == "ON"
+            self.send_status()
 
-    def start(self) -> None:
-        threading.Thread(target=self._server.serve_forever, daemon=True).start()
+    def disconnect(self):
+        self.on_disconnect(self, None, None, SUCCESS, None)
 
-    def stop(self) -> None:
-        self._server.shutdown()
-        self._server.server_close()
+    def loop_stop(self):
+        pass
+
+    # ------------------------------------------------ Comportement de l'ESP32
+    def send(self, subtopic: str, payload: bytes) -> None:
+        self.on_message(self, None, SimpleNamespace(
+            topic=f"{self.prefix}/{subtopic}", payload=payload))
+
+    def send_status(self) -> None:
+        self.send("status", json.dumps(self.states).encode())
+
+    def send_online(self, online: bool) -> None:
+        self.send("online", b"online" if online else b"offline")
+
+    def restart(self) -> None:
+        self.send_online(False)
+        self.states = dict.fromkeys(self.states, False)
+        self.send_status()
+        self.send_online(True)

@@ -5,8 +5,9 @@ import signal
 import sys
 
 import cv2
+import paho.mqtt.client as mqtt
 
-from config import KEYS, TARGETS, parse_args
+from config import KEYS, TARGETS, MqttSettings, load_mqtt_settings, parse_args
 from detector import Detector
 from display import FpsCounter, draw
 from esp_client import EspClient
@@ -46,6 +47,13 @@ def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s",
                         datefmt="%H:%M:%S")
     args = parse_args()
+    try:
+        settings = (MqttSettings("demo", 0, "demo") if args.demo
+                    else load_mqtt_settings())
+    except ValueError as error:
+        log.error("%s", error)
+        return 1
+
     # Un arrêt par « kill » passe aussi par le bloc finally : LED éteintes
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
 
@@ -58,15 +66,13 @@ def main() -> int:
         return 1
     capture.set(cv2.CAP_PROP_BUFFERSIZE, 1)  # limite le retard de l'image
 
-    fake = None
     if args.demo:
-        fake = FakeEsp32(KEYS)
-        fake.start()
-        args.url = fake.url
-        log.info("Mode démo : faux ESP32 sur %s", fake.url)
-
-    client = EspClient(args.url, KEYS)
-    client.start()
+        log.info("Mode démo : broker et ESP32 simulés, aucun accès réseau")
+        connection = FakeEsp32(settings.prefix, KEYS)
+    else:
+        connection = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+    client = EspClient(connection, settings.prefix, KEYS)
+    client.start(settings.broker, settings.port)
     if not args.no_window:
         cv2.namedWindow(WINDOW, cv2.WINDOW_NORMAL)
     try:
@@ -80,8 +86,6 @@ def main() -> int:
             log.info("LED éteintes")
         else:
             log.warning("ESP32 injoignable : extinction des LED non confirmée")
-        if fake:
-            fake.stop()
     return 0
 
 
