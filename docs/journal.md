@@ -61,3 +61,12 @@
 - Problème : contour du texte décalé, car OpenCV 5 élargit les lettres quand le
   trait est épais. Solution : dessiner le contour en décalant le texte d'un pixel.
 - Téléphone et bouteille devant la webcam : à tester à l'étape 7.
+
+## Étape 6 : tests et CI
+
+- 18 tests pytest réussis : filtre anti-clignotement, client HTTP et options.
+  Ils n'utilisent ni webcam ni modèle.
+- Les tests passent aussi dans un environnement vierge sans PyTorch, comme dans
+  la CI.
+- CI GitHub Actions : un job pour pytest, un job pour compiler le firmware.
+- Résultat de la CI sur GitHub : à compléter.
