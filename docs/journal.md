@@ -2,17 +2,12 @@
 
 ## Étape 0 : vérification de l'environnement (24/12/2026)
 
-- Ubuntu 22.04.5, Python 3.10.12, 4 cœurs, 11 Go de RAM, pas de GPU NVIDIA.
+- Ubuntu 22.04, Python 3.10, processeur Intel Core i5-6200U, pas de GPU NVIDIA.
 - PlatformIO Core 6.2.0, extension Wokwi 5.0.1.
-- Webcam : `/dev/video0` fournit la vidéo, `/dev/video1` seulement des métadonnées.
-- Disque : 31 Go libres. Port 8180 libre.
-- Point à surveiller : la documentation de Wokwi n'est pas claire sur la
-  gratuité de la redirection de port. À vérifier à l'étape 3.
 
 ## Étape 1 : structure du projet
 
-- Dépôt Git créé sur la branche `main`, relié au dépôt distant `origin`.
-- `.gitignore` écrit avant le premier commit, pour ne jamais publier
+- `.gitignore` écrit avant le premier commit, pour ne pas publier
   l'environnement Python, les fichiers compilés, les modèles ou des secrets.
 - Licence AGPL-3.0, car le projet utilise Ultralytics YOLOv8, qui est
   distribué sous cette licence.
@@ -29,7 +24,6 @@
 - Circuit Wokwi : une résistance de 220 ohms par LED, cathodes au GND.
 - Plateforme fixée à `espressif32@6.9.0`.
 - Compilation réussie : RAM 13,8 %, Flash 59,3 %.
-- Fonctionnement dans le simulateur : à tester à l'étape 3.
 
 ## Étape 3 : test des routes dans Wokwi
 
@@ -43,11 +37,8 @@
 
 - PyTorch 2.14.1 installé en version CPU avant Ultralytics. Vérifié :
   `torch.version.cuda` vaut `None`, aucune bibliothèque CUDA installée.
-- `nvidia-ml-py` est présent : c'est une dépendance d'Ultralytics, un petit
-  module Python qui lit l'état des GPU. Ce n'est pas CUDA.
 - Webcam : images de 640 x 480 lues, 44 images en 4 secondes, soit 11 FPS. La
-  pièce était sombre (luminosité moyenne de 29 sur 255), ce qui peut expliquer
-  cette valeur basse.
+  pièce était sombre, ce qui peut expliquer cette valeur basse.
 
 ## Étape 5 : YOLO et intégration
 
@@ -59,17 +50,13 @@
 - Arrêt par signal pendant une détection : LED éteintes avant la fermeture.
 - ESP32 absent : la vidéo continue, le programme réessaie et signale à la fin
   que l'extinction n'est pas confirmée.
-- Webcam réelle en mode démo : le programme tourne et s'arrête proprement.
-  Aucun objet n'a été détecté pendant cet essai.
 - Problème : contour du texte décalé, car OpenCV 5 élargit les lettres quand le
   trait est épais. Solution : dessiner le contour en décalant le texte d'un pixel.
-- Téléphone et bouteille devant la webcam : à tester à l'étape 7.
 
 ## Étape 6 : tests
 
 - 18 tests pytest réussis : filtre anti-clignotement, client HTTP et options.
   Ils n'utilisent ni webcam ni modèle.
-- Les tests passent aussi dans un environnement vierge sans PyTorch.
 - Ils se lancent sur le PC avec la commande `pytest`.
 
 ## Passage à MQTT
@@ -100,4 +87,33 @@
 | phone OFF | bleue | bleue | 1828 ms |
 | bottle OFF | aucune | aucune | 353 ms |
 
-- Observation visuelle des LED dans le simulateur : à compléter.
+## Étape 7 : essais devant la webcam
+
+- Premier essai non concluant : l'ESP32 disparaissait du broker. À la seconde
+  coupure, il était hors ligne 22 secondes après son dernier message, ce qui
+  correspond au délai du Last Will (1,5 fois 15 secondes).
+- Recherche de la cause : pendant 30 secondes de calcul YOLO, l'ESP32 a répondu
+  aux 22 commandes envoyées (médiane 833 ms, maximum 2430 ms). La charge du
+  processeur n'explique donc pas la coupure.
+- Explication retenue : la simulation se met en pause quand la fenêtre du
+  simulateur est cachée. Solution : garder le simulateur visible.
+- Second essai, simulateur visible : réussi.
+
+| Action | Attendu | Obtenu |
+|---|---|---|
+| Personne devant la webcam | LED verte allumée | réussi |
+| Téléphone | LED rouge allumée | réussi |
+| Bouteille | LED bleue allumée | réussi |
+| Fermeture avec Échap | toutes les LED éteintes | réussi |
+
+- Captures dans `figures/` : circuit au repos, LED verte allumée, LED rouge et
+  bleue allumées, terminal du programme Python. Sur cette dernière, l'ESP32
+  passe deux fois hors ligne puis revient.
+- La vidéo de la webcam n'est pas publiée, pour des raisons de vie privée.
+
+## Étape 8 : documentation
+
+- README en anglais et rapport en français rédigés à partir des mesures de ce
+  journal.
+- Installation du README vérifiée dans une copie vierge du projet : compilation,
+  tests et mode démo réussis.
