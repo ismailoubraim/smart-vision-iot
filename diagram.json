@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "author": "Ismail Oubraim",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_person",
+      "top": 0,
+      "left": -240,
+      "attrs": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_person",
+      "top": 37,
+      "left": -170,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_phone",
+      "top": 70,
+      "left": -240,
+      "attrs": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_phone",
+      "top": 107,
+      "left": -170,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_bottle",
+      "top": 140,
+      "left": -240,
+      "attrs": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_bottle",
+      "top": 177,
+      "left": -170,
+      "attrs": {
+        "value": "220"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "led_person:A",
+      "r_person:1",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "r_person:2",
+      "esp:25",
+      "green",
+      [
+        "h20",
+        "*",
+        "h0"
+      ]
+    ],
+    [
+      "led_person:C",
+      "esp:GND.1",
+      "black",
+      [
+        "v14",
+        "h-40",
+        "v174",
+        "*",
+        "h-20"
+      ]
+    ],
+    [
+      "led_phone:A",
+      "r_phone:1",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "r_phone:2",
+      "esp:26",
+      "red",
+      [
+        "h30",
+        "*",
+        "h0"
+      ]
+    ],
+    [
+      "led_phone:C",
+      "esp:GND.1",
+      "black",
+      [
+        "v14",
+        "h-40",
+        "v104",
+        "*",
+        "h-20"
+      ]
+    ],
+    [
+      "led_bottle:A",
+      "r_bottle:1",
+      "blue",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "r_bottle:2",
+      "esp:27",
+      "blue",
+      [
+        "h40",
+        "*",
+        "h0"
+      ]
+    ],
+    [
+      "led_bottle:C",
+      "esp:GND.1",
+      "black",
+      [
+        "v14",
+        "h-40",
+        "v34",
+        "*",
+        "h-20"
+      ]
+    ]
+  ],
+  "dependencies": {}
+}

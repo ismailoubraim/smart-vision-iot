@@ -16,3 +16,17 @@
   l'environnement Python, les fichiers compilés, les modèles ou des secrets.
 - Licence AGPL-3.0, car le projet utilise Ultralytics YOLOv8, qui est
   distribué sous cette licence.
+
+## Étape 2 : firmware et circuit
+
+- Code de l'énoncé (ESP8266) adapté à l'ESP32 : `WiFi.h`, `WebServer.h`,
+  GPIO 25, 26 et 27.
+- Les six fonctions presque identiques de l'énoncé sont remplacées par un
+  tableau de LED et une seule fonction `setLed`. Ajouter une LED côté firmware
+  revient à ajouter une ligne au tableau.
+- Ajouts : route `/status` en JSON, page web qui se met à jour seule,
+  redémarrage si le Wi-Fi reste indisponible 20 secondes.
+- Circuit Wokwi : une résistance de 220 ohms par LED, cathodes au GND.
+- Plateforme fixée à `espressif32@6.9.0`.
+- Compilation réussie : RAM 13,8 %, Flash 59,3 %.
+- Fonctionnement dans le simulateur : à tester à l'étape 3.
