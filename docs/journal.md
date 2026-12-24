@@ -45,3 +45,19 @@
 - Webcam : images de 640 x 480 lues, 44 images en 4 secondes, soit 11 FPS. La
   pièce était sombre (luminosité moyenne de 29 sur 255), ce qui peut expliquer
   cette valeur basse.
+
+## Étape 5 : YOLO et intégration
+
+- YOLOv8n sur ce PC, sans GPU : 102 ms par image en 640 x 480, soit environ
+  9,8 images par seconde (moyenne sur 40 images).
+- Mode démo testé sur une vidéo fabriquée : 2 images isolées avec des
+  personnes sont ignorées, une présence durable allume la LED, 3 images noires
+  ne l'éteignent pas, une absence durable l'éteint.
+- Arrêt par signal pendant une détection : LED éteintes avant la fermeture.
+- ESP32 absent : la vidéo continue, le programme réessaie et signale à la fin
+  que l'extinction n'est pas confirmée.
+- Webcam réelle en mode démo : le programme tourne et s'arrête proprement.
+  Aucun objet n'a été détecté pendant cet essai.
+- Problème : contour du texte décalé, car OpenCV 5 élargit les lettres quand le
+  trait est épais. Solution : dessiner le contour en décalant le texte d'un pixel.
+- Téléphone et bouteille devant la webcam : à tester à l'étape 7.
