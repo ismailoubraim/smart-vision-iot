@@ -1,0 +1,28 @@
+# Fichiers personnels, jamais publiés
+Smart Vision IoT.md
+.claude/
+CLAUDE.md
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# PlatformIO
+.pio/
+
+# Modèles YOLO (téléchargés automatiquement)
+*.pt
+runs/
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+secrets.*
+
+# Éditeur et système
+.vscode/
+.DS_Store
