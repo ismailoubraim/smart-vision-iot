@@ -1,0 +1,7 @@
+# PyTorch en version CPU doit être installé AVANT ce fichier :
+#   pip install torch==2.14.1 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
+# Sinon, pip installe la version CUDA, beaucoup plus lourde.
+ultralytics==8.4.255
+opencv-python==5.1.0.95
+numpy==2.2.6
+requests==2.34.2

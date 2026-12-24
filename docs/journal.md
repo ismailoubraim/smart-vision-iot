@@ -30,3 +30,18 @@
 - Plateforme fixée à `espressif32@6.9.0`.
 - Compilation réussie : RAM 13,8 %, Flash 59,3 %.
 - Fonctionnement dans le simulateur : à tester à l'étape 3.
+
+## Étape 3 : test des routes dans Wokwi
+
+- À compléter : le simulateur n'a pas encore été lancé. Les étapes 4 à 6 ont
+  avancé en attendant, grâce au faux ESP32.
+
+## Étape 4 : installation Python et webcam
+
+- PyTorch 2.14.1 installé en version CPU avant Ultralytics. Vérifié :
+  `torch.version.cuda` vaut `None`, aucune bibliothèque CUDA installée.
+- `nvidia-ml-py` est présent : c'est une dépendance d'Ultralytics, un petit
+  module Python qui lit l'état des GPU. Ce n'est pas CUDA.
+- Webcam : images de 640 x 480 lues, 44 images en 4 secondes, soit 11 FPS. La
+  pièce était sombre (luminosité moyenne de 29 sur 255), ce qui peut expliquer
+  cette valeur basse.
